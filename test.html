@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            background: #f9f9f9;
+        }
+        .upload-area.dragover {
+            border-color: #007bff;
+            background: #e3f2fd;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .file-info {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 File Upload Test</h1>
+    <p>This page tests the file upload functionality independently.</p>
+
+    <div class="upload-area" id="uploadArea">
+        <p>📁 Drag & drop a PDF file here or click to browse</p>
+        <input type="file" id="fileInput" accept=".pdf" hidden>
+        <button id="uploadBtn">Choose File</button>
+    </div>
+
+    <div id="fileInfo" style="display: none;" class="file-info">
+        <h3>Selected File:</h3>
+        <p id="fileName"></p>
+        <button id="testBtn">Test File Reading</button>
+    </div>
+
+    <div class="log" id="log">Console output will appear here...\n</div>
+
+    <script>
+        let selectedFile = null;
+        
+        // Override console.log to show in our log div
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        const logDiv = document.getElementById('log');
+        
+        function addToLog(message, type = 'log') {
+            const timestamp = new Date().toISOString().substr(11, 8);
+            const prefix = type === 'error' ? '❌' : type === 'warn' ? '⚠️' : 'ℹ️';
+            logDiv.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        console.log = (...args) => {
+            originalLog(...args);
+            addToLog(args.join(' '), 'log');
+        };
+        
+        console.error = (...args) => {
+            originalError(...args);
+            addToLog(args.join(' '), 'error');
+        };
+        
+        console.warn = (...args) => {
+            originalWarn(...args);
+            addToLog(args.join(' '), 'warn');
+        };
+
+        // Setup event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, setting up test...');
+            
+            const fileInput = document.getElementById('fileInput');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const uploadArea = document.getElementById('uploadArea');
+            const testBtn = document.getElementById('testBtn');
+            
+            // File input change
+            fileInput.addEventListener('change', handleFileSelect);
+            console.log('✓ File input listener added');
+            
+            // Upload button click
+            uploadBtn.addEventListener('click', () => {
+                console.log('Upload button clicked');
+                fileInput.click();
+            });
+            console.log('✓ Upload button listener added');
+            
+            // Test button
+            testBtn.addEventListener('click', testFileReading);
+            console.log('✓ Test button listener added');
+            
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+                console.log('Drag over detected');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+                console.log('Drag leave detected');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                console.log(`Files dropped: ${files.length}`);
+                
+                if (files.length > 0) {
+                    const file = files[0];
+                    console.log(`File: ${file.name}, Type: ${file.type}, Size: ${file.size}`);
+                    
+                    if (file.type === 'application/pdf') {
+                        fileInput.files = files;
+                        handleFileSelect({ target: { files: files } });
+                    } else {
+                        alert('Please drop a PDF file');
+                        console.warn('Invalid file type:', file.type);
+                    }
+                }
+            });
+            console.log('✓ Drag and drop listeners added');
+            
+            console.log('Test setup complete!');
+        });
+        
+        function handleFileSelect(event) {
+            console.log('=== File Select Event ===');
+            const file = event.target.files[0];
+            
+            if (!file) {
+                console.log('No file selected');
+                return;
+            }
+            
+            console.log('File details:', {
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                lastModified: new Date(file.lastModified).toISOString()
+            });
+            
+            if (file.type !== 'application/pdf') {
+                alert('Please select a PDF file');
+                console.error('Invalid file type:', file.type);
+                return;
+            }
+            
+            selectedFile = file;
+            
+            // Update UI
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            
+            const sizeInMB = (file.size / 1024 / 1024).toFixed(2);
+            fileName.textContent = `${file.name} (${sizeInMB} MB)`;
+            fileInfo.style.display = 'block';
+            
+            console.log('✓ File successfully selected and UI updated');
+        }
+        
+        async function testFileReading() {
+            if (!selectedFile) {
+                alert('No file selected');
+                return;
+            }
+            
+            console.log('=== Testing File Reading ===');
+            console.log('Starting to read file...');
+            
+            try {
+                const base64 = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    
+                    reader.onload = () => {
+                        console.log('FileReader onload triggered');
+                        const result = reader.result;
+                        console.log('Result type:', typeof result);
+                        console.log('Result length:', result.length);
+                        
+                        const base64Data = result.split(',')[1];
+                        console.log('Base64 data length:', base64Data.length);
+                        console.log('First 100 chars:', base64Data.substring(0, 100));
+                        
+                        resolve(base64Data);
+                    };
+                    
+                    reader.onerror = (error) => {
+                        console.error('FileReader error:', error);
+                        reject(error);
+                    };
+                    
+                    reader.onabort = () => {
+                        console.error('FileReader aborted');
+                        reject(new Error('File reading aborted'));
+                    };
+                    
+                    console.log('Starting FileReader.readAsDataURL()...');
+                    reader.readAsDataURL(selectedFile);
+                });
+                
+                console.log('✅ File reading successful!');
+                console.log('Base64 length:', base64.length);
+                alert('File reading test successful! Check console for details.');
+                
+            } catch (error) {
+                console.error('❌ File reading failed:', error);
+                alert('File reading test failed: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html> 

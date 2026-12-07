@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to Anki - AI-Powered Study Cards</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-brain"></i> PDF to Anki</h1>
+            <p>Convert PDFs to smart study cards with AI</p>
+        </header>
+
+        <div class="main-content">
+            <!-- PDF Upload Section -->
+            <section class="upload-section" id="uploadSection">
+                <div class="upload-card">
+                    <h2><i class="fas fa-file-pdf"></i> Upload PDF</h2>
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to browse and select your PDF</p>
+                        <input type="file" id="pdfInput" accept=".pdf" hidden>
+                        <button class="upload-btn" id="uploadBtn">
+                            Choose File
+                        </button>
+                    </div>
+                    <div class="file-info" id="fileInfo" style="display: none;">
+                        <p id="fileName"></p>
+                        <button class="process-btn" id="processBtn">
+                            <i class="fas fa-magic"></i> Generate Anki Cards
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Section -->
+            <section class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loading-card">
+                    <div class="spinner"></div>
+                    <h3>Processing with Gemini AI...</h3>
+                    <p>Analyzing PDF and generating study cards</p>
+                </div>
+            </section>
+
+            <!-- Study Section -->
+            <section class="study-section" id="studySection" style="display: none;">
+                <div class="study-header">
+                    <h2><i class="fas fa-graduation-cap"></i> Study Mode</h2>
+                    <div class="study-stats">
+                        <span class="stat">
+                            <i class="fas fa-cards-blank"></i>
+                            Total: <span id="totalCards">0</span>
+                        </span>
+                        <span class="stat">
+                            <i class="fas fa-clock"></i>
+                            Remaining: <span id="dueCards">0</span>
+                        </span>
+                        <span class="stat">
+                            <i class="fas fa-chart-line"></i>
+                            Progress: <span id="streak">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-container">
+                    <div class="flashcard" id="flashcard">
+                        <div class="card-front" id="cardFront">
+                            <div class="card-content">
+                                <p id="questionText">Click "Start Study" to begin</p>
+                            </div>
+                        </div>
+                        <div class="card-back" id="cardBack" style="display: none;">
+                            <div class="card-content">
+                                <p id="answerText"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-controls">
+                        <button class="control-btn flip-btn" id="flipBtn" disabled>
+                            <i class="fas fa-sync-alt"></i> Show Answer
+                        </button>
+                    </div>
+
+                    <div class="difficulty-controls" id="difficultyControls" style="display: none;">
+                        <h3>Rate this card and continue:</h3>
+                        <div class="difficulty-buttons">
+                            <button class="diff-btn diff-again">
+                                <i class="fas fa-arrow-right"></i>
+                                <span>Next Card</span>
+                            </button>
+                            <button class="diff-btn diff-hard">
+                                <i class="fas fa-arrow-right"></i>
+                                <span>Next Card</span>
+                            </button>
+                            <button class="diff-btn diff-good">
+                                <i class="fas fa-arrow-right"></i>
+                                <span>Next Card</span>
+                            </button>
+                            <button class="diff-btn diff-easy">
+                                <i class="fas fa-arrow-right"></i>
+                                <span>Next Card</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="study-actions">
+                    <button class="action-btn" id="startStudyBtn">
+                        <i class="fas fa-play"></i> Start Study
+                    </button>
+                    <button class="action-btn secondary" id="exportAnkiBtn">
+                        <i class="fas fa-download"></i> Export Cards
+                    </button>
+                    <button class="action-btn secondary" id="resetSessionBtn">
+                        <i class="fas fa-refresh"></i> New PDF
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Include Google Generative AI -->
+    <script type="importmap">
+    {
+        "imports": {
+            "@google/genai": "https://esm.run/@google/genai"
+        }
+    }
+    </script>
+    <script type="module" src="script.js"></script>
+</body>
+</html> 
